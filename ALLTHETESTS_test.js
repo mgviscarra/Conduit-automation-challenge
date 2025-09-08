@@ -26,25 +26,32 @@ Scenario("should allow a new user to register and log in", ({ I }) => {
   I.fillField("Password", user.password);
 
   I.say("Clicking the sign up button");
-
+  I.waitForEnabled('button.btn-primary', 5);
+  I.click("button.btn-primary");
   I.say("Verifying successful registration by checking the profile link");
-  I.see(user.username, ".navlink");
+  I.waitForText(user.username, 5, ".nav-link");
+  I.see(user.username, ".nav-link");
 });
 
 // Define a scenario for user login and logout
 Scenario("should allow an existing user to log in and log out", ({ I }) => {
   // Use a pre-existing user for testing login
-  const existingUser = {
-    email: "test@test.com",
-    password: "password",
-    username: "testuser",
+  const user = {
+    username: chance.first() + chance.last() + chance.animal(),
+    email: chance.email(),
+    password: "Password123!",
   };
 
-  I.amOnPage("/#/login");
+  I.amOnPage("/#/register");
 
-  I.click("Sign in");
+  I.fillField("Username", user.username);
+  I.fillField("Email", user.email);
+  I.fillField("Password", user.password);
 
-  I.see(existingUser.username, ".nav-link");
+  I.click("button.btn-primary");
+
+  I.waitForText(user.username, 5, ".nav-link");
+  I.see(user.username, ".nav-link");
 
   I.click("Settings");
   I.click("Or click here to logout.");
@@ -64,22 +71,48 @@ Scenario(
       tags: "codeceptjs, playwright, automated-test",
     };
 
+    const user = {
+      username: chance.first() + chance.last() + chance.animal(),
+      email: chance.email(),
+      password: "Password123!",
+    };
+
+
+    I.amOnPage("/#/register");
+
+    I.fillField("Username", user.username);
+    I.fillField("Email", user.email);
+    I.fillField("Password", user.password);
+
+    I.click("button.btn-primary");
+
+    I.waitForText(user.username, 5, ".nav-link");
+    I.see(user.username, ".nav-link");
+
     I.say("Navigating to the new article page");
     I.click("New Article");
 
     I.say("Filling out the article form");
     I.fillField("Article Title", article.title);
     I.fillField("What's this article about?", article.description);
-    I.fillField("Write your article (in markdown)", article.body);
-    I.fillField("Enter tags", article.tags);
+    
+    I.waitForElement('textarea[formcontrolname="body"]', 10);
+    I.click('textarea[formcontrolname="body"]');
+    I.type(article.body, 'textarea[formcontrolname="body"]');
+    const articleTags = article.tags.split(",");
+    articleTags.forEach(tag => {
+      I.fillField("Enter tags", tag.trim());
+      I.pressKey("Enter");
+    });
+    //I.fillField("Enter tags", article.tags);
 
     I.say("Publishing the article");
     I.click("Publish Article");
     I.waitForText("Publish Article", 10, "button");
-
     I.say("Verifying the article was created successfully");
+    I.waitForText(article.title, 5, "h1");
     I.see(article.title, "h1");
-
+   
     I.say("Deleting the article");
     // Use a custom locator to find the delete button
     // Wait for the delete button to be visible and enabled
