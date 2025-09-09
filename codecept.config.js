@@ -19,7 +19,7 @@ exports.config = {
   },
   // Define the directory where test files are located
   // Test files should end with _test.js
-  tests: "./*_test.js",
+  tests: "./tests/*_test.js",
   // Define the output directory for reports, screenshots, etc.
   output: "./output",
   // Configure test features and scenarios
@@ -28,6 +28,10 @@ exports.config = {
   bootstrap: null,
   teardown: null,
   plugins: {
+      allure: {
+      enabled: true,
+      require: '@codeceptjs/allure-legacy',
+  },
     // This plugin will automatically retry failed tests
     retryFailedStep: {
       enabled: true,

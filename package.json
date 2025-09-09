@@ -20,8 +20,9 @@
   "author": "Your Name",
   "license": "ISC",
   "devDependencies": {
+    "@codeceptjs/allure-legacy": "^1.0.2",
+    "chance": "latest",
     "codeceptjs": "^3.5.15",
-    "playwright": "^1.44.1",
-    "chance": "latest"
+    "playwright": "^1.44.1"
   }
 }
